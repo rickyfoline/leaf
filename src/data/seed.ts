@@ -2,6 +2,8 @@
 // A work is the book itself (ratings and reviews live here). An edition is one
 // printing sold in one country (ISBN, ASIN, publisher, page count, buy link).
 import bestsellersBR from './amazon-br-bestsellers-2026-08.json';
+import curatedBR from './br-curated.json';
+import enrichmentBR from './catalog-br-enrichment.json';
 
 export type SeedEdition = {
   id: string;
@@ -84,32 +86,6 @@ const PROTOTYPE_WORKS: SeedWork[] = [
     histogram: [1, 1, 1, 2, 4, 8, 14, 24, 24, 21], editions: [{ id: 'circe-us', country: 'US', language: 'en', title: 'Circe', pageCount: 393 }] },
 ];
 
-// Extra facts for the Brazilian bestseller list, keyed by rank. Genres and
-// original titles are filled only where they are well known; page counts and
-// synopses stay empty until the catalog API provides them.
-const BR_EXTRA: Record<number, { genres: string[]; originalTitle?: string }> = {
-  1: { genres: ['Thriller', 'Romance'], originalTitle: 'Verity' },
-  2: { genres: ['Nonfiction', 'Travel'] },
-  3: { genres: [] },
-  4: { genres: ['Literature'] },
-  5: { genres: ['Thriller'], originalTitle: 'The Only One Left' },
-  6: { genres: ['Literature', 'Classic'] },
-  7: { genres: ['Thriller', 'Crime'] },
-  8: { genres: ['Nonfiction', 'Business'], originalTitle: 'The Psychology of Money' },
-  9: { genres: ['Romance'], originalTitle: 'The Deal' },
-  10: { genres: [] },
-  11: { genres: ['Nonfiction', 'Self-help'], originalTitle: 'Atomic Habits' },
-  12: { genres: ['Self-help'], originalTitle: 'The Power of Your Subconscious Mind' },
-  13: { genres: ['Classic', 'Children'], originalTitle: 'Le Petit Prince' },
-  14: { genres: ['Romance'], originalTitle: 'The Love Hypothesis' },
-  15: { genres: [] },
-  16: { genres: ['Romance', 'Young Adult'], originalTitle: 'Better Than the Movies' },
-  17: { genres: ['Literature'] },
-  18: { genres: ['Thriller'], originalTitle: 'Never Lie' },
-  19: { genres: ['Thriller'], originalTitle: 'The Silent Patient' },
-  20: { genres: ['Romance'] },
-};
-
 const slug = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -117,15 +93,29 @@ export type ChartEntry = { country: string; period: string; rank: number; workId
 
 type BestsellerRow = (typeof bestsellersBR.livros)[number];
 
+// Brazilian bestsellers. The work gets the English-language data (the app's
+// interface is English); the edition keeps what the Brazilian store sells.
+// Genres and titles are curated in br-curated.json; page counts, synopses and
+// covers come from scripts/catalog/enrich.mjs (Open Library + CBL).
+type Curated = { isbn13: string; genres: string[]; originalTitle?: string; englishTitle?: string };
+type Enrichment = {
+  isbn13: string; pageCount?: number; synopsis?: string; synopsisPt?: string; coverUrl?: string; checks?: string[];
+};
+const curatedByIsbn = new Map((curatedBR.books as Curated[]).map((c) => [c.isbn13, c]));
+const enrichmentByIsbn = new Map((enrichmentBR.books as Enrichment[]).map((e) => [e.isbn13, e]));
+
 const BR_WORKS: SeedWork[] = bestsellersBR.livros.map((b: BestsellerRow, i: number) => {
-  const extra = BR_EXTRA[b.rank] ?? { genres: [] };
+  const c = curatedByIsbn.get(b.isbn13);
+  const e = enrichmentByIsbn.get(b.isbn13);
   return {
     id: `br-${slug(b.titulo)}`,
-    title: b.titulo,
-    originalTitle: extra.originalTitle ?? null,
+    title: c?.englishTitle ?? c?.originalTitle ?? b.titulo,
+    originalTitle: c?.originalTitle ?? null,
     author: b.autor,
-    genres: extra.genres,
+    genres: c?.genres ?? [],
     palette: 'abcdefghij'[i % 10],
+    // English first; the Portuguese blurb is a stopgap until an English one is found.
+    synopsis: e?.synopsis ?? e?.synopsisPt ?? null,
     editions: [{
       id: `br-${b.isbn13}`,
       country: 'BR',
@@ -134,10 +124,15 @@ const BR_WORKS: SeedWork[] = bestsellersBR.livros.map((b: BestsellerRow, i: numb
       publisher: b.editora,
       isbn13: b.isbn13,
       asin: b.asin,
-      coverUrl: b.capa,
+      // Page counts the import flagged as suspect are left for the reader to fill in.
+      pageCount: e?.checks?.length ? null : (e?.pageCount ?? null),
+      coverUrl: e?.coverUrl ?? b.capa,
     }],
   };
 });
+
+/** Bump when the seeded catalog changes, so installed apps refresh their books. */
+export const CATALOG_VERSION = 2;
 
 export const SEED_WORKS: SeedWork[] = [...PROTOTYPE_WORKS, ...BR_WORKS];
 

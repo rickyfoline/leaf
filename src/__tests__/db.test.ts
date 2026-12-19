@@ -26,6 +26,25 @@ describe('catalog', () => {
     expect(chart?.books[0].edition?.asin).toBe('8501117846');
   });
 
+  it('gives Brazilian bestsellers English work data and the Brazilian edition details', async () => {
+    const db = await freshDb();
+    const book = await repo.getBook(db, 'br-a-psicologia-financeira', 'BR');
+    expect(book?.title).toBe('The Psychology of Money');
+    expect(book?.displayTitle).toBe('A psicologia financeira');
+    expect(book?.synopsis).toMatch(/wealth/);
+    expect(book?.edition?.pageCount).toBe(304);
+  });
+
+  it('refreshes the catalog on an installed app without losing the shelf', async () => {
+    const db = await freshDb();
+    await repo.upsertShelf(db, 'br-verity', { status: 'read', rating: 4 });
+    await db.runAsync("UPDATE works SET synopsis = NULL WHERE id = 'br-verity'", []);
+    await db.runAsync("UPDATE kv SET value = '1' WHERE key = 'catalog_version'", []);
+    await migrate(db);
+    expect((await repo.getBook(db, 'br-verity', 'BR'))?.synopsis).toMatch(/Lowen/);
+    expect((await repo.getShelfEntry(db, 'br-verity'))?.rating).toBe(4);
+  });
+
   it('migrating twice is a no-op', async () => {
     const db = await freshDb();
     await migrate(db);
@@ -81,12 +100,13 @@ describe('shelf', () => {
 
   it('lets the reader set the page count when the edition has none', async () => {
     const db = await freshDb();
-    const verity = (await repo.searchBooks(db, 'BR', { query: 'Verity' }))[0];
-    expect(verity.edition?.pageCount).toBeNull();
-    await repo.upsertShelf(db, verity.id, { status: 'reading', currentPage: 10 });
-    await repo.setTotalPages(db, verity.id, 320);
-    const item = (await repo.getShelf(db, 'BR')).find((s) => s.workId === verity.id);
-    expect(item?.pages).toBe(320);
+    // The catalog import found no page count for this Brazilian edition.
+    const patient = (await repo.searchBooks(db, 'BR', { query: 'Silent Patient' }))[0];
+    expect(patient.edition?.pageCount).toBeNull();
+    await repo.upsertShelf(db, patient.id, { status: 'reading', currentPage: 10 });
+    await repo.setTotalPages(db, patient.id, 368);
+    const item = (await repo.getShelf(db, 'BR')).find((s) => s.workId === patient.id);
+    expect(item?.pages).toBe(368);
   });
 
   it('adds my rating to the book average', async () => {
