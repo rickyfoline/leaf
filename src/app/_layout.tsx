@@ -12,6 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Loading } from '@/components/ui';
 import { migrate } from '@/db/migrate';
@@ -44,12 +45,14 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <SQLiteProvider databaseName="leaf.db" onInit={(db) => migrate(db as unknown as Db, { country: deviceCountry() })}>
-      <AppProvider>
-        <StatusBar style="dark" />
-        <RootStack />
-      </AppProvider>
-    </SQLiteProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SQLiteProvider databaseName="leaf.db" onInit={(db) => migrate(db as unknown as Db, { country: deviceCountry() })}>
+        <AppProvider>
+          <StatusBar style="dark" />
+          <RootStack />
+        </AppProvider>
+      </SQLiteProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -61,6 +64,7 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="pick-books" options={{ gestureEnabled: false }} />
         <Stack.Screen name="book/[id]" />
         <Stack.Screen name="add" options={{ presentation: 'modal' }} />
         <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />

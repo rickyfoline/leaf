@@ -31,7 +31,7 @@ Outras formas:
 | `npx expo start --android` | Abre no emulador Android (precisa do Android Studio) |
 | `npx expo start --web` | Prévia no navegador (bom para olhar as telas; a câmera não funciona) |
 
-Na primeira abertura, faça login com qualquer e-mail e uma senha de 6+ caracteres (a conta fica só no aparelho) ou toque em **Browse as guest**. O app já vem com uma estante de exemplo; dá para zerar em Settings › Reset example library.
+Na primeira abertura, faça login com qualquer e-mail e uma senha de 6+ caracteres (a conta fica só no aparelho) ou toque em **Browse as guest**. A estante começa vazia: o app abre a tela de escolher os livros que você já leu (deslize para a direita ou para a esquerda). Ela também abre pelo Profile e em Settings. Para carregar a estante de exemplo, use Settings › Reset example library.
 
 ### Verificações
 
@@ -40,6 +40,20 @@ npm test            # testes do banco e das estatísticas (Jest)
 npm run typecheck   # TypeScript
 npm run lint        # ESLint
 ```
+
+## Catálogo de livros
+
+O catálogo tem base em inglês: cada obra (`works`) guarda título, sinopse e gêneros em inglês, como a interface. Cada edição (`editions`) guarda o que a loja de um país vende: ISBN, ASIN, editora, páginas e capa.
+
+Os 20 mais vendidos do Brasil são completados pelo script de importação, que consulta a **Open Library** (obra, sinopse em inglês, capa da edição) e a **CBL pela BrasilAPI** (páginas e sinopse em português da edição brasileira). Com a variável `GOOGLE_BOOKS_API_KEY`, também busca sinopses na **Google Books**.
+
+```bash
+npm run catalog:enrich   # gera src/data/catalog-br-enrichment.json
+```
+
+- Gêneros, título original e título em inglês ficam em `src/data/br-curated.json`, editados à mão.
+- Quando o catálogo mudar, aumente `CATALOG_VERSION` em `src/data/seed.ts`: os apps já instalados atualizam os livros sem perder a estante.
+- Atrás de um proxy, rode com `NODE_USE_ENV_PROXY=1`.
 
 ## O que tem no app
 

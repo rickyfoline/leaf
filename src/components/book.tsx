@@ -34,8 +34,8 @@ export function Cover({ book, size = 'm', width, height, bookmark, style }: Cove
   const small = w < 60;
   return (
     <View style={[styles.cover, { width: w, height: h, borderRadius: small ? 5 : 8 }, style]} accessibilityLabel={`Cover of ${book.displayTitle}`}>
-      <LinearGradient colors={palettes[book.palette] ?? palettes.e} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { padding: small ? 4 : 9, justifyContent: 'space-between' }]}>
-        {!small ? <Text numberOfLines={1} style={styles.ca}>{book.author.toUpperCase()}</Text> : <View />}
+      <LinearGradient colors={palettes[book.palette] ?? palettes.e} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[StyleSheet.absoluteFill, { padding: small ? 4 : Math.max(9, w / 16), justifyContent: 'space-between' }]}>
+        {!small ? <Text numberOfLines={1} style={[styles.ca, w > 200 && { fontSize: w / 22 }]}>{book.author.toUpperCase()}</Text> : <View />}
         <Text numberOfLines={small ? 3 : 4} style={[styles.ct, { fontSize: width ? Math.max(8, w / 7.5) : d.t }]}>{book.displayTitle}</Text>
       </LinearGradient>
       {uri && !failed ? (

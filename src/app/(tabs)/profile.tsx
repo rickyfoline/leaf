@@ -79,6 +79,8 @@ export default function Profile() {
         ))}
       </View>
 
+      <Button variant="outline" icon="albums-outline" title="Pick books you have read" style={{ marginTop: 14 }} onPress={() => router.push('/pick-books')} />
+
       <Section>
         <SectionHead title="Reading Now" right={<Text style={ui.muted}>Update your page</Text>} />
         {reading.length ? reading.map((s) => <PageTracker key={s.workId} item={s} compact />) : <Empty>No books in progress. Mark a book as Reading to track your pages.</Empty>}
