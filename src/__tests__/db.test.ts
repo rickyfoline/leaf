@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { ME, migrate, resetMyData } from '@/db/migrate';
+import { ME, migrate, resetMyData, seedMyLibrary } from '@/db/migrate';
 import * as repo from '@/db/repo';
 import { buyLink } from '@/lib/affiliate';
 import { parseGoodreads } from '@/lib/csv';
@@ -9,9 +9,17 @@ import { pageTotals } from '@/lib/stats';
 
 import { openTestDb } from '@/testing/node-db';
 
-async function freshDb() {
+/** A new install: catalog and community, empty shelf. */
+async function newReaderDb() {
   const db = openTestDb();
   await migrate(db);
+  return db;
+}
+
+/** The same, with the example library. */
+async function freshDb() {
+  const db = await newReaderDb();
+  await seedMyLibrary(db);
   return db;
 }
 
@@ -79,7 +87,27 @@ describe('catalog', () => {
 });
 
 describe('shelf', () => {
-  it('starts with the example library and counts pages', async () => {
+  it('starts empty and offers well-known books to pick', async () => {
+    const db = await newReaderDb();
+    expect(await repo.getShelf(db, 'BR')).toHaveLength(0);
+    const deck = await repo.getPickDeck(db, 'BR');
+    expect(deck).toHaveLength(20);
+    expect(deck[0].id).toBe('pride');
+    expect(deck.every((b) => b.edition?.coverUrl)).toBe(true);
+  });
+
+  it('saves picks as read, keeps favorites and leaves them out of the deck', async () => {
+    const db = await newReaderDb();
+    await repo.upsertShelf(db, 'pride', { status: 'read', favorite: false });
+    await repo.upsertShelf(db, 'hobbit', { status: 'read', favorite: true });
+    expect(await repo.getShelfEntry(db, 'pride')).toMatchObject({ status: 'read', favorite: false, finishedAt: null });
+    expect(await repo.getShelfEntry(db, 'hobbit')).toMatchObject({ status: 'read', favorite: true });
+    const ids = (await repo.getPickDeck(db, 'BR', 100)).map((b) => b.id);
+    expect(ids).toHaveLength(30);
+    expect(ids).not.toContain('pride');
+  });
+
+  it('loads the example library and counts pages', async () => {
     const db = await freshDb();
     const shelf = await repo.getShelf(db, 'BR');
     expect(shelf).toHaveLength(10);

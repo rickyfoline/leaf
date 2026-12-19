@@ -127,6 +127,9 @@ export default function Settings() {
         })}
       </View>
 
+      <Label>Your shelf</Label>
+      <Button variant="ghost" title="Pick books you have read" onPress={() => router.push('/pick-books')} />
+
       <View style={[ui.row, { gap: 6 }]}>
         <Label>Your data</Label>
         {!plus ? <View style={{ marginTop: 12 }}><PlusBadge /></View> : null}

@@ -18,6 +18,8 @@ export type Settings = {
   /** Books saved through the Add screen, used to time the Plus offer. */
   logged: number;
   offerShown: boolean;
+  /** The reader went through the pick-books screen, so it does not open by itself again. */
+  pickedBooks: boolean;
 };
 
 export type SearchFilters = { len?: 'short' | 'mid' | 'long'; unread?: boolean };
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   trialEnds: null,
   logged: 0,
   offerShown: false,
+  pickedBooks: false,
 };
 
 export const isPlus = (s: Pick<Settings, 'plan'>) => s.plan === 'plus' || s.plan === 'patron';

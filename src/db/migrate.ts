@@ -104,7 +104,7 @@ async function seedCommunity(db: Db) {
   }
 }
 
-/** The reader's example library, so the app is not empty on first launch. */
+/** The example library, for demos. New readers start with an empty shelf and pick their own books. */
 export async function seedMyLibrary(db: Db) {
   const now = new Date().toISOString();
   for (const s of SEED_SHELF) {
@@ -130,7 +130,6 @@ export async function seedMyLibrary(db: Db) {
 async function seedAll(db: Db, initial: Partial<Settings>) {
   await seedCatalog(db);
   await seedCommunity(db);
-  await seedMyLibrary(db);
   await db.runAsync('INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)', ['settings', JSON.stringify({ ...DEFAULT_SETTINGS, ...initial })]);
 }
 

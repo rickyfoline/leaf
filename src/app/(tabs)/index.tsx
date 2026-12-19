@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 
 import { Cover, Stars } from '@/components/book';
 import { ClubCard } from '@/components/cards';
@@ -25,7 +25,7 @@ function Featured() {
   const x = useState(() => new Animated.Value(0))[0];
   const [index, setIndex] = useState(1);
   // Start with the second cover centered, like the Figma.
-  const list = useRef<ScrollView>(null);
+  const list = useRef<ScrollViewInstance>(null);
   const side = (width - 40 - CARD_W) / 2;
   const step = CARD_W + GAP;
   if (!books) return <View style={{ height: 250 }} />;

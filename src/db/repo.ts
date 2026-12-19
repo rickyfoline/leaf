@@ -105,6 +105,16 @@ export async function searchBooks(db: Db, country: string, opts: { query?: strin
   return (await db.getAllAsync<BookRow>(sql, p)).map(toBook);
 }
 
+/** Books to show a new reader: well-known ones first, then the bestsellers, without what is already on the shelf. */
+export async function getPickDeck(db: Db, country: string, limit = 20): Promise<Book[]> {
+  const rows = await db.getAllAsync<{ id: string }>(
+    `SELECT w.id FROM works w
+     WHERE NOT EXISTS (SELECT 1 FROM shelf s WHERE s.work_id = w.id)
+     ORDER BY w.seed_rating_count DESC, (SELECT MIN(c.rank) FROM charts c WHERE c.work_id = w.id), w.title
+     LIMIT ?`, [limit]);
+  return getBooks(db, rows.map((r) => r.id), country);
+}
+
 /** Latest bestseller list for a country. */
 export async function getChart(db: Db, country: string) {
   const latest = await db.getFirstAsync<{ period: string; source: string | null }>(

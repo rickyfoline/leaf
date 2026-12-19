@@ -1,9 +1,11 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, Tap, type IconName } from '@/components/ui';
+import { Icon, Loading, Tap, type IconName } from '@/components/ui';
+import { useApp } from '@/state/app';
+import { useShelf } from '@/state/hooks';
 import { colors } from '@/theme';
 
 const TABS: Record<string, { icon: IconName; label: string }> = {
@@ -14,7 +16,7 @@ const TABS: Record<string, { icon: IconName; label: string }> = {
 };
 
 /** Four tabs with the round "+" (add a book) in the middle, like the Figma. */
-function TabBar({ state, navigation }: BottomTabBarProps) {
+function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const buttons = state.routes.map((route, i) => {
@@ -29,8 +31,8 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
         accessibilityLabel={t.label}
         accessibilityState={{ selected: focused }}
         onPress={() => {
-          const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+          const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!focused && !e.defaultPrevented) navigateToTab(route.key);
         }}>
         <Icon name={t.icon} size={24} color={focused ? colors.heading : colors.roseMuted} />
       </Pressable>
@@ -47,6 +49,12 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 export default function TabLayout() {
+  const { settings } = useApp();
+  const shelf = useShelf();
+  if (!settings.pickedBooks) {
+    if (!shelf) return <Loading />;
+    if (!shelf.length) return <Redirect href="/pick-books" />;
+  }
   return (
     <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
       <Tabs.Screen name="index" />

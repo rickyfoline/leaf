@@ -31,7 +31,7 @@ Outras formas:
 | `npx expo start --android` | Abre no emulador Android (precisa do Android Studio) |
 | `npx expo start --web` | Prévia no navegador (bom para olhar as telas; a câmera não funciona) |
 
-Na primeira abertura, faça login com qualquer e-mail e uma senha de 6+ caracteres (a conta fica só no aparelho) ou toque em **Browse as guest**. O app já vem com uma estante de exemplo; dá para zerar em Settings › Reset example library.
+Na primeira abertura, faça login com qualquer e-mail e uma senha de 6+ caracteres (a conta fica só no aparelho) ou toque em **Browse as guest**. A estante começa vazia: o app abre a tela de escolher os livros que você já leu (deslize para a direita ou para a esquerda). Ela também abre pelo Profile e em Settings. Para carregar a estante de exemplo, use Settings › Reset example library.
 
 ### Verificações
 
