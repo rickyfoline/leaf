@@ -1,0 +1,119 @@
+{
+  "_about": "Curated facts for the Brazilian bestseller list, one entry per edition ISBN-13: genres, original title and, when the original is not in English, the English title. Read by src/data/seed.ts and scripts/catalog/enrich.mjs.",
+  "books": [
+    {
+      "rank": 1,
+      "isbn13": "9788501117847",
+      "genres": ["Thriller", "Romance"],
+      "originalTitle": "Verity"
+    },
+    {
+      "rank": 2,
+      "isbn13": "9788535944679",
+      "genres": ["Nonfiction", "Travel"]
+    },
+    {
+      "rank": 3,
+      "isbn13": "9788542243161",
+      "genres": []
+    },
+    {
+      "rank": 4,
+      "isbn13": "9788535923698",
+      "genres": ["Literature"],
+      "englishTitle": "The Head of the Saint"
+    },
+    {
+      "rank": 5,
+      "isbn13": "9788551009833",
+      "genres": ["Thriller"],
+      "originalTitle": "The Only One Left"
+    },
+    {
+      "rank": 6,
+      "isbn13": "9786555320350",
+      "genres": ["Literature", "Classic"],
+      "englishTitle": "The Hour of the Star"
+    },
+    {
+      "rank": 7,
+      "isbn13": "9788535946031",
+      "genres": ["Thriller", "Crime"]
+    },
+    {
+      "rank": 8,
+      "isbn13": "9786555111101",
+      "genres": ["Nonfiction", "Business"],
+      "originalTitle": "The Psychology of Money"
+    },
+    {
+      "rank": 9,
+      "isbn13": "9788584395712",
+      "genres": ["Romance"],
+      "originalTitle": "The Deal"
+    },
+    {
+      "rank": 10,
+      "isbn13": "9788542243147",
+      "genres": []
+    },
+    {
+      "rank": 11,
+      "isbn13": "9788550807560",
+      "genres": ["Nonfiction", "Self-help"],
+      "originalTitle": "Atomic Habits"
+    },
+    {
+      "rank": 12,
+      "isbn13": "9788546501458",
+      "genres": ["Self-help"],
+      "originalTitle": "The Power of Your Subconscious Mind"
+    },
+    {
+      "rank": 13,
+      "isbn13": "9786559801367",
+      "genres": ["Classic", "Children"],
+      "originalTitle": "Le Petit Prince",
+      "englishTitle": "The Little Prince"
+    },
+    {
+      "rank": 14,
+      "isbn13": "9786555653304",
+      "genres": ["Romance"],
+      "originalTitle": "The Love Hypothesis"
+    },
+    {
+      "rank": 15,
+      "isbn13": "9786558302445",
+      "genres": []
+    },
+    {
+      "rank": 16,
+      "isbn13": "9786555607284",
+      "genres": ["Romance", "Young Adult"],
+      "originalTitle": "Better Than the Movies"
+    },
+    {
+      "rank": 17,
+      "isbn13": "9786559215706",
+      "genres": ["Literature"]
+    },
+    {
+      "rank": 18,
+      "isbn13": "9788501923288",
+      "genres": ["Thriller"],
+      "originalTitle": "Never Lie"
+    },
+    {
+      "rank": 19,
+      "isbn13": "9788501116437",
+      "genres": ["Thriller"],
+      "originalTitle": "The Silent Patient"
+    },
+    {
+      "rank": 20,
+      "isbn13": "9788551016428",
+      "genres": ["Romance"]
+    }
+  ]
+}

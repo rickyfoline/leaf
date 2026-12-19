@@ -8,6 +8,7 @@ import {
   SEED_REVIEWS,
   SEED_SHELF,
   SEED_WORKS,
+  CATALOG_VERSION,
 } from '@/data/seed';
 import { DEFAULT_SETTINGS, type Settings } from '@/lib/settings';
 
@@ -16,7 +17,7 @@ import type { Db } from './types';
 
 export const ME = 'me';
 
-/** Brings the database to the latest schema and seeds the catalog on first run. */
+/** Brings the database to the latest schema, seeds everything on first run and refreshes the catalog when it changes. */
 export async function migrate(db: Db, initial: Partial<Settings> = {}) {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []);
@@ -30,6 +31,9 @@ export async function migrate(db: Db, initial: Partial<Settings> = {}) {
     });
     version = m.version;
   }
+  // Catalog updates ship with the app: refresh books and editions without touching the reader's data.
+  const stored = await db.getFirstAsync<{ value: string }>("SELECT value FROM kv WHERE key = 'catalog_version'", []);
+  if (Number(stored?.value ?? 0) < CATALOG_VERSION) await db.withTransactionAsync(() => seedCatalog(db));
 }
 
 const daysAgo = (d: number, now = Date.now()) => new Date(now - d * 864e5).toISOString();
@@ -37,15 +41,24 @@ const daysAgo = (d: number, now = Date.now()) => new Date(now - d * 864e5).toISO
 async function seedCatalog(db: Db) {
   for (const w of SEED_WORKS) {
     await db.runAsync(
-      `INSERT OR REPLACE INTO works (id, title, original_title, author, first_published, genres, tagline, synopsis, palette,
-         seed_rating_avg, seed_rating_count, seed_histogram) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+      // An upsert, not INSERT OR REPLACE: replacing a row deletes it first, and the
+      // cascade would take the reader's shelf and reviews with it on a refresh.
+      `INSERT INTO works (id, title, original_title, author, first_published, genres, tagline, synopsis, palette,
+         seed_rating_avg, seed_rating_count, seed_histogram) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(id) DO UPDATE SET title = excluded.title, original_title = excluded.original_title, author = excluded.author,
+         first_published = excluded.first_published, genres = excluded.genres, tagline = excluded.tagline, synopsis = excluded.synopsis,
+         palette = excluded.palette, seed_rating_avg = excluded.seed_rating_avg, seed_rating_count = excluded.seed_rating_count,
+         seed_histogram = excluded.seed_histogram`,
       [w.id, w.title, w.originalTitle ?? null, w.author, w.year ?? null, JSON.stringify(w.genres), w.tagline ?? null,
         w.synopsis ?? null, w.palette, w.ratingAvg ?? null, w.ratingCount ?? 0, w.histogram ? JSON.stringify(w.histogram) : null],
     );
     for (const e of w.editions) {
       await db.runAsync(
-        `INSERT OR REPLACE INTO editions (id, work_id, country, language, title, publisher, isbn13, asin, page_count, cover_url)
-         VALUES (?,?,?,?,?,?,?,?,?,?)`,
+        `INSERT INTO editions (id, work_id, country, language, title, publisher, isbn13, asin, page_count, cover_url)
+         VALUES (?,?,?,?,?,?,?,?,?,?)
+         ON CONFLICT(id) DO UPDATE SET work_id = excluded.work_id, country = excluded.country, language = excluded.language,
+           title = excluded.title, publisher = excluded.publisher, isbn13 = excluded.isbn13, asin = excluded.asin,
+           page_count = excluded.page_count, cover_url = excluded.cover_url`,
         [e.id, w.id, e.country, e.language, e.title, e.publisher ?? null, e.isbn13 ?? null, e.asin ?? null, e.pageCount ?? null, e.coverUrl ?? null],
       );
     }
@@ -54,6 +67,7 @@ async function seedCatalog(db: Db) {
     await db.runAsync('INSERT OR REPLACE INTO charts (country, period, rank, work_id, source) VALUES (?,?,?,?,?)',
       [c.country, c.period, c.rank, c.workId, c.source]);
   }
+  await db.runAsync('INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)', ['catalog_version', String(CATALOG_VERSION)]);
 }
 
 async function seedCommunity(db: Db) {
